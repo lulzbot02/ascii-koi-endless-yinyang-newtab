@@ -19,6 +19,9 @@
   const TOTAL_PALETTE_ROWS = 66;
 
   const SPARK_COUNT = 90;
+  const MAX_RIPPLES = 6;
+  const RIPPLE_DURATION = 1.65;
+  const RIPPLE_GLYPHS = [1, 2, 3, 4]; // '.', ':', '-', '~'
   const SPINE_NODES = 128;
   const U_MAX = 1.92;
 
@@ -100,6 +103,7 @@
   const finLeadSin = new Float32Array(128);
 
   const sparks = [];
+  const ripples = [];
 
   function readBooleanPref(key, fallback) {
     try {
@@ -800,8 +804,101 @@
     }
   }
 
+  function drawWaterRipples(dt) {
+    if (ripples.length === 0) {
+      return;
+    }
+
+    const cw = state.cellW;
+    const ch = state.cellH;
+    const cols = state.cols;
+    const rows = state.rows;
+    const minRadius = Math.min(cw, ch) * 1.4;
+    const twoPi = Math.PI * 2;
+
+    mainCtx.imageSmoothingEnabled = false;
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const ripple = ripples[i];
+      if (!state.paused && dt > 0) {
+        ripple.age += dt;
+      }
+      if (ripple.age >= ripple.duration) {
+        ripples.splice(i, 1);
+        continue;
+      }
+
+      const baseT = ripple.age / ripple.duration;
+
+      for (let crest = 0; crest < 3; crest++) {
+        const delay = crest * 0.14;
+        const localT = (baseT - delay) / (1 - delay);
+        if (localT <= 0 || localT >= 1) {
+          continue;
+        }
+
+        const inv = 1 - localT;
+        const easeOut = 1 - inv * inv * inv;
+        const radius = minRadius + easeOut * ripple.maxRadius;
+
+        const fadeIn = localT < 0.08 ? localT * 12.5 : 1;
+        const fadeOut = inv * (1 - localT * 0.4);
+        const crestWeight = 1 - crest * 0.22;
+        const baseStrength = fadeIn * fadeOut * crestWeight;
+        if (baseStrength < 0.08) {
+          continue;
+        }
+
+        const samples = clamp(Math.ceil((twoPi * radius) / (cw * 1.15)), 16, 140);
+        const angleStep = twoPi / samples;
+        let prevCol = -1;
+        let prevRow = -1;
+
+        for (let s = 0; s < samples; s++) {
+          const angle = s * angleStep;
+          const shimmer = 0.72 + 0.28 * Math.sin(angle * 6.0 + crest * 2.1 - ripple.age * 3.4);
+          const strength = baseStrength * shimmer;
+          if (strength < 0.10) {
+            continue;
+          }
+
+          const px = ripple.x + Math.cos(angle) * radius;
+          const py = ripple.y + Math.sin(angle) * radius;
+          const col = (px / cw) | 0;
+          const row = (py / ch) | 0;
+
+          if (col < 0 || col >= cols || row < 0 || row >= rows) {
+            continue;
+          }
+          if (col === prevCol && row === prevRow) {
+            continue;
+          }
+          prevCol = col;
+          prevRow = row;
+
+          const clampedS = strength > 0.999 ? 0.999 : strength;
+          const palRow = CAUSTIC_BASE + ((clampedS * CAUSTIC_STEPS) | 0);
+          const glyphIdx = RIPPLE_GLYPHS[(clampedS * RIPPLE_GLYPHS.length) | 0];
+
+          mainCtx.drawImage(
+            atlasCanvas,
+            glyphIdx * cw,
+            palRow * ch,
+            cw,
+            ch,
+            col * cw,
+            row * ch,
+            cw,
+            ch
+          );
+        }
+      }
+    }
+  }
+
   function renderPondFrame(dt) {
     drawBackgroundCausticsAndSparks(dt);
+    drawWaterRipples(dt);
 
     state.frameId = (state.frameId + 1) >>> 0;
     if (state.frameId === 0) {
@@ -1039,7 +1136,43 @@
     }
   }
 
+  function handlePondPointerDown(event) {
+    if (event.button && event.button !== 0) {
+      return;
+    }
+    if (event.target && typeof event.target.closest === 'function' && event.target.closest('.hud')) {
+      return;
+    }
+
+    let px;
+    let py;
+    if (typeof pondCanvas.getBoundingClientRect === 'function') {
+      const rect = pondCanvas.getBoundingClientRect();
+      const scaleX = rect.width > 0 ? state.physW / rect.width : state.dpr;
+      const scaleY = rect.height > 0 ? state.physH / rect.height : state.dpr;
+      px = (event.clientX - rect.left) * scaleX;
+      py = (event.clientY - rect.top) * scaleY;
+    } else {
+      px = event.clientX * state.dpr;
+      py = event.clientY * state.dpr;
+    }
+
+    if (ripples.length >= MAX_RIPPLES) {
+      ripples.shift();
+    }
+
+    ripples.push({
+      x: px,
+      y: py,
+      age: 0,
+      duration: RIPPLE_DURATION,
+      maxRadius: Math.min(state.physW, state.physH) * 0.22
+    });
+    state.needsRedraw = true;
+  }
+
   window.addEventListener('resize', resizeCanvas);
+  pondCanvas.addEventListener('pointerdown', handlePondPointerDown);
   document.addEventListener('keydown', handleGlobalKeydown);
   clockEl.addEventListener('click', toggleClockFormat);
   clockEl.addEventListener('keydown', handleClockKeydown);

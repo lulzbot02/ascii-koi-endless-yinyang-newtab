@@ -20,6 +20,7 @@ A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page wi
 
 ## Keyboard Shortcuts & Controls
 
+- **Click pond:** Creates expanding ASCII water ripples on the surface.
 - **`Space`:** Pause or resume the koi pond animation.
 - **`G`:** Toggle the soft bloom / glow effect on or off.
 - **`/`:** Focus the search bar (`Esc` to clear or unfocus).
