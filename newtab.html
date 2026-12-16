@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="newtab.js" defer></script>
+</head>
+<body>
+  <main class="stage">
+    <div class="cat-stage" id="cat-stage">
+      <pre class="cat" id="cat" role="button" tabindex="0" aria-label="Interactive ASCII cat">                               
+           /\_____/\           
+          /  o   o  \          
+         ( ==  ^  == )         
+          )         (    _     
+         (           )  (      
+        ( (  )   (  ) )  )     
+       (__(__)___(__)__)__/    </pre>
+    </div>
+
+    <div class="clock-group">
+      <time class="clock" id="clock" role="button" tabindex="0" title="Click to switch 12h / 24h format">--:--</time>
+      <p class="date" id="date"></p>
+    </div>
+
+    <form class="search-form" id="search-form" role="search" autocomplete="off">
+      <label class="sr-only" for="search-input">Search or enter address</label>
+      <div class="search-box">
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          name="q"
+          placeholder="Search or enter address..."
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        >
+        <kbd class="search-key" id="search-key" aria-hidden="true">/</kbd>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

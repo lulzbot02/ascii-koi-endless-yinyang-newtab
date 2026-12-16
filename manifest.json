@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "ASCII Cat New Tab",
+  "version": "1.0.0",
+  "description": "Minimal dark new tab page featuring an interactive animated ASCII cat, clock, and search bar.",
+  "permissions": [
+    "search"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}
