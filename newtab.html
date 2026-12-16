@@ -8,22 +8,17 @@
   <script src="newtab.js" defer></script>
 </head>
 <body>
-  <main class="stage">
-    <div class="cat-stage" id="cat-stage">
-      <pre class="cat" id="cat" role="button" tabindex="0" aria-label="Interactive ASCII cat">                               
-           /\_____/\           
-          /  o   o  \          
-         ( ==  ^  == )         
-          )         (    _     
-         (           )  (      
-        ( (  )   (  ) )  )     
-       (__(__)___(__)__)__/    </pre>
+  <canvas id="pond-canvas" class="pond-canvas" aria-label="Procedural ASCII koi pond animation"></canvas>
+
+  <div class="status-pill" id="status-pill" aria-live="polite"></div>
+
+  <footer class="hud" aria-label="Clock and search">
+    <div class="clock-wrap">
+      <time class="clock" id="clock" role="button" tabindex="0" title="Click to toggle 12h / 24h format">--:--</time>
+      <span class="date" id="date"></span>
     </div>
 
-    <div class="clock-group">
-      <time class="clock" id="clock" role="button" tabindex="0" title="Click to switch 12h / 24h format">--:--</time>
-      <p class="date" id="date"></p>
-    </div>
+    <span class="hud-divider" aria-hidden="true"></span>
 
     <form class="search-form" id="search-form" role="search" autocomplete="off">
       <label class="sr-only" for="search-input">Search or enter address</label>
@@ -38,9 +33,9 @@
           spellcheck="false"
           enterkeyhint="search"
         >
-        <kbd class="search-key" id="search-key" aria-hidden="true">/</kbd>
+        <kbd class="search-key" aria-hidden="true">/</kbd>
       </div>
     </form>
-  </main>
+  </footer>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ASCII Cat New Tab",
-  "version": "1.0.0",
-  "description": "Minimal dark new tab page featuring an interactive animated ASCII cat, clock, and search bar.",
+  "name": "ASCII Koi Pond New Tab",
+  "version": "2.0.0",
+  "description": "Minimal dark new tab page featuring a 60 FPS procedural micro-ASCII yin-yang koi pond, clock, and search bar.",
   "permissions": [
     "search"
   ],

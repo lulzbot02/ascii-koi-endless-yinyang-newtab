@@ -1,26 +1,26 @@
-# ASCII Cat New Tab
+# ASCII Koi Pond New Tab
 
-A lightweight Manifest V3 Chrome extension that replaces the New Tab page with an interactive animated ASCII cat, minimal clock, and search bar.
+A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page with a 60 FPS procedural micro-ASCII simulation of two koi swimming in an endless yin-yang orbit across a dark pond.
 
 ## Features
 
-- Centered, animated ASCII cat on a dark monospace background
-- Subtle cursor tracking and click reactions (purr, chirp, wink, nap)
-- Clean clock and date with clickable 24-hour / 12-hour toggle
-- Keyboard-friendly search bar supporting direct URLs and Chrome's default search engine
-- Zero external dependencies (plain HTML, CSS, and JavaScript)
+- **High-Density Micro-ASCII Pond:** Full-viewport HTML5 Canvas (`rgb(2, 3, 5)`) using a crisp monospace glyph atlas (`Consolas`, `Courier New`, `monospace`) for fine embroidery-like ASCII shading.
+- **Yin-Yang Koi Pair:** Contrasting golden/copper and silver/pearl koi orbiting 180 degrees apart with procedural multi-segment spines, traveling S-curve body motion, sweeping pectoral and pelvic veil fins, and twin-lobed ribbon caudal tails.
+- **Soft Luminous Bloom:** Multi-radius offscreen glow pass radiating warm amber and cool silver light around the koi.
+- **Atmospheric Water & Sparks:** Faint broken horizontal caustic light currents and ~60 drifting warm-gold `.` spark particles twinkling in the water.
+- **Minimal Low-Opacity HUD:** Subtle bottom bar with a 24h/12h toggleable clock, date, and search input using Chrome's default search engine.
 
 ## Load Unpacked in Chrome
 
 1. Clone or download this repository to your computer.
-2. Open Google Chrome and go to `chrome://extensions`.
-3. Turn on **Developer mode** in the top-right corner.
+2. Open Google Chrome and navigate to `chrome://extensions`.
+3. Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the `ascii-animal-newtab` folder.
-5. Open a new tab to see the page.
+5. Open a new tab to view the koi pond.
 
-## Controls
+## Keyboard Shortcuts & Controls
 
-- **Move cursor:** Cat subtly follows pointer direction.
-- **Click cat:** Cycles reactions (purr, chirp, wink, nap).
-- **Click clock:** Toggles between 24-hour and 12-hour format.
-- **Press `/`:** Focuses the search bar (`Esc` to clear or unfocus).
+- **`Space`:** Pause or resume the koi pond animation.
+- **`G`:** Toggle the soft bloom / glow effect on or off.
+- **`/`:** Focus the search bar (`Esc` to clear or unfocus).
+- **Click clock:** Switch between 24-hour and 12-hour time formats.
