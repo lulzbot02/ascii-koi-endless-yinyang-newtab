@@ -76,7 +76,8 @@
     needsRedraw: true,
     lastClockText: '',
     lastDateText: '',
-    statusTimer: 0
+    statusTimer: 0,
+    resizeTimer: 0
   };
 
   let cellStamp = new Uint32Array(0);
@@ -1171,7 +1172,19 @@
     state.needsRedraw = true;
   }
 
-  window.addEventListener('resize', resizeCanvas);
+  function handleResize() {
+    window.clearTimeout(state.resizeTimer);
+    state.resizeTimer = window.setTimeout(resizeCanvas, 100);
+  }
+
+  function handleVisibilityChange() {
+    if (!document.hidden) {
+      state.lastTimestamp = 0;
+    }
+  }
+
+  window.addEventListener('resize', handleResize);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
   pondCanvas.addEventListener('pointerdown', handlePondPointerDown);
   document.addEventListener('keydown', handleGlobalKeydown);
   clockEl.addEventListener('click', toggleClockFormat);

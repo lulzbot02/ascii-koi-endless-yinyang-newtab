@@ -3,6 +3,11 @@
   "name": "ASCII Koi Pond New Tab",
   "version": "2.0.0",
   "description": "Minimal dark new tab page featuring a 60 FPS procedural micro-ASCII yin-yang koi pond, clock, and search bar.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": [
     "search"
   ],

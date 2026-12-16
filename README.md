@@ -15,7 +15,7 @@ A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page wi
 1. Clone or download this repository to your computer.
 2. Open Google Chrome and navigate to `chrome://extensions`.
 3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `ascii-animal-newtab` folder.
+4. Click **Load unpacked** and select the `ascii-koipond-newtab` folder.
 5. Open a new tab to view the koi pond.
 
 ## Keyboard Shortcuts & Controls
