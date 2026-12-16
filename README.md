@@ -8,7 +8,7 @@ A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page wi
 - **Yin-Yang Koi Pair:** Contrasting golden/copper and silver/pearl koi orbiting 180 degrees apart with procedural multi-segment spines, traveling S-curve body motion, sweeping pectoral and pelvic veil fins, and twin-lobed ribbon caudal tails.
 - **Soft Luminous Bloom:** Multi-radius offscreen glow pass radiating warm amber and cool silver light around the koi.
 - **Atmospheric Water & Sparks:** Faint broken horizontal caustic light currents and ~60 drifting warm-gold `.` spark particles twinkling in the water.
-- **Minimal Low-Opacity HUD & Shortcuts:** Subtle bottom bar with an editable monospace text shortcut row (stored in `localStorage`), a 24h/12h toggleable clock, date, and search input using Chrome's default search engine.
+- **Minimal Low-Opacity HUD & Shortcuts:** Subtle bottom bar with a 24h/12h toggleable clock, date, search input with Web Speech API voice search (using Chrome's default search engine), and an editable monospace text shortcut row stored in `localStorage`.
 
 ## Load Unpacked in Chrome
 
@@ -23,6 +23,7 @@ A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page wi
 - **Click pond:** Creates expanding ASCII water ripples on the surface.
 - **`Space`:** Pause or resume the koi pond animation.
 - **`G`:** Toggle the soft bloom / glow effect on or off.
-- **`/`:** Focus the search bar (`Esc` to clear or unfocus).
+- **`/`:** Focus the search bar (`Esc` to clear, cancel voice input, or unfocus).
+- **Voice search (mic icon):** Click the microphone button to speak a search query (`Esc` or click again to stop).
 - **Shortcuts (`+` / `×`):** Add up to 8 custom text shortcuts (`Esc` to cancel) or hover a link to remove it.
 - **Click clock:** Switch between 24-hour and 12-hour time formats.

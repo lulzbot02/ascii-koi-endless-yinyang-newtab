@@ -45,8 +45,10 @@
 
   const clockEl = document.getElementById('clock');
   const dateEl = document.getElementById('date');
+  const hudEl = typeof document.querySelector === 'function' ? document.querySelector('.hud') : null;
   const searchForm = document.getElementById('search-form');
   const searchInput = document.getElementById('search-input');
+  const voiceBtn = document.getElementById('voice-btn');
   const statusPill = document.getElementById('status-pill');
   const shortcutsNav = document.getElementById('shortcuts');
   const shortcutListEl = document.getElementById('shortcut-list');
@@ -1073,7 +1075,9 @@
   }
 
   function handleSearch(event) {
-    event.preventDefault();
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
     const query = searchInput.value.trim();
     if (!query) {
       return;
@@ -1102,6 +1106,150 @@
     window.location.assign('https://www.google.com/search?q=' + encodeURIComponent(query));
   }
 
+  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  const DEFAULT_SEARCH_PLACEHOLDER = searchInput ? searchInput.placeholder : 'Search or enter address...';
+  let recognition = null;
+  let isListening = false;
+  let voiceCancelled = false;
+
+  function setListeningUI(active) {
+    isListening = active;
+    if (voiceBtn) {
+      voiceBtn.classList.toggle('is-listening', active);
+      voiceBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      voiceBtn.title = active ? 'Stop voice search' : 'Voice search';
+    }
+    if (hudEl) {
+      hudEl.classList.toggle('is-listening', active);
+    }
+    if (searchInput) {
+      searchInput.placeholder = active ? 'Listening...' : DEFAULT_SEARCH_PLACEHOLDER;
+    }
+  }
+
+  function stopVoiceSearch(cancelled) {
+    voiceCancelled = Boolean(cancelled);
+    const activeRec = recognition;
+    recognition = null;
+    setListeningUI(false);
+
+    if (activeRec) {
+      try {
+        if (cancelled && typeof activeRec.abort === 'function') {
+          activeRec.abort();
+        } else if (typeof activeRec.stop === 'function') {
+          activeRec.stop();
+        }
+      } catch (_) {
+        // Ignore stop errors if recognition already ended.
+      }
+    }
+  }
+
+  function startVoiceSearch() {
+    if (!SpeechRecognitionCtor || isListening) {
+      return;
+    }
+
+    const rec = new SpeechRecognitionCtor();
+    rec.interimResults = true;
+    rec.continuous = false;
+
+    voiceCancelled = false;
+    recognition = rec;
+    if (searchInput) {
+      searchInput.value = '';
+    }
+    setListeningUI(true);
+
+    rec.onresult = (event) => {
+      if (voiceCancelled || recognition !== rec) {
+        return;
+      }
+
+      let finalTranscript = '';
+      let interimTranscript = '';
+      const results = event && event.results ? event.results : [];
+      for (let i = 0; i < results.length; i++) {
+        const res = results[i];
+        const text = res && res[0] && res[0].transcript ? res[0].transcript : '';
+        if (res && res.isFinal) {
+          finalTranscript += text;
+        } else {
+          interimTranscript += text;
+        }
+      }
+
+      const display = (finalTranscript || interimTranscript).trim();
+      if (display && searchInput) {
+        searchInput.value = display;
+      }
+
+      if (finalTranscript.trim()) {
+        if (searchInput) {
+          searchInput.value = finalTranscript.trim();
+        }
+        stopVoiceSearch(false);
+        handleSearch();
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (voiceCancelled || recognition !== rec) {
+        return;
+      }
+      const code = event && event.error ? event.error : '';
+      recognition = null;
+      setListeningUI(false);
+
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        showStatus('mic blocked');
+      } else if (code === 'no-speech') {
+        showStatus('no speech detected');
+      } else if (code === 'audio-capture') {
+        showStatus('no microphone found');
+      } else if (code === 'network') {
+        showStatus('voice network error');
+      } else if (code !== 'aborted') {
+        showStatus('voice search unavailable');
+      }
+    };
+
+    rec.onend = () => {
+      if (recognition === rec) {
+        recognition = null;
+        setListeningUI(false);
+      }
+    };
+
+    try {
+      rec.start();
+    } catch (_) {
+      recognition = null;
+      setListeningUI(false);
+      showStatus('voice search unavailable');
+    }
+  }
+
+  function handleVoiceClick() {
+    if (isListening) {
+      stopVoiceSearch(true);
+    } else {
+      startVoiceSearch();
+    }
+  }
+
+  function initVoiceSearch() {
+    if (!voiceBtn) {
+      return;
+    }
+    if (!SpeechRecognitionCtor) {
+      voiceBtn.hidden = true;
+      return;
+    }
+    voiceBtn.addEventListener('click', handleVoiceClick);
+  }
+
   function isEditableElement(el) {
     if (!el) {
       return false;
@@ -1112,6 +1260,11 @@
 
   function handleGlobalKeydown(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (event.key === 'Escape' && isListening) {
+      event.preventDefault();
+      stopVoiceSearch(true);
       return;
     }
     if (event.key === 'Escape' && shortcutForm && !shortcutForm.hidden) {
@@ -1147,6 +1300,11 @@
 
   function handleSearchKeydown(event) {
     if (event.key === 'Escape') {
+      if (isListening) {
+        event.preventDefault();
+        stopVoiceSearch(true);
+        return;
+      }
       if (searchInput.value) {
         searchInput.value = '';
       } else {
@@ -1459,6 +1617,7 @@
     shortcutForm.addEventListener('keydown', handleShortcutFormKeydown);
   }
 
+  initVoiceSearch();
   renderShortcuts();
   initSparks();
   resizeCanvas();

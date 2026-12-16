@@ -6,6 +6,8 @@
   --hud-bg-active: rgba(10, 13, 20, 0.82);
   --hud-border: rgba(190, 202, 224, 0.09);
   --hud-border-active: rgba(212, 192, 148, 0.28);
+  --koi-gold: #faba34;
+  --koi-gold-glow: rgba(250, 186, 52, 0.34);
   --font-mono: Consolas, "Courier New", monospace;
 }
 
@@ -280,7 +282,8 @@ body {
 }
 
 .hud:hover,
-.hud:focus-within {
+.hud:focus-within,
+.hud.is-listening {
   opacity: 0.94;
   background-color: var(--hud-bg-active);
   border-color: var(--hud-border-active);
@@ -352,6 +355,54 @@ body {
   color: var(--fg-muted);
 }
 
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.78;
+  transition: color 160ms ease, opacity 160ms ease, transform 160ms ease;
+}
+
+.voice-btn:hover,
+.voice-btn:focus-visible {
+  color: var(--fg);
+  opacity: 1;
+}
+
+.voice-btn:focus-visible {
+  outline: 1px solid var(--hud-border-active);
+  outline-offset: 2px;
+}
+
+.voice-btn[hidden] {
+  display: none;
+}
+
+.voice-btn.is-listening {
+  color: var(--koi-gold);
+  opacity: 1;
+  animation: voice-pulse 1.35s ease-in-out infinite;
+}
+
+@keyframes voice-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 2px var(--koi-gold-glow));
+  }
+  50% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 6px var(--koi-gold-glow));
+  }
+}
+
 .search-key {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -407,8 +458,13 @@ body {
   .shortcut-input,
   .shortcut-submit,
   .shortcut-cancel,
+  .voice-btn,
   .status-pill,
   .search-key {
     transition: none;
+  }
+
+  .voice-btn.is-listening {
+    animation: none;
   }
 }
