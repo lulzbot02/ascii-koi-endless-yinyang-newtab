@@ -13,30 +13,70 @@
 
   <div class="status-pill" id="status-pill" aria-live="polite"></div>
 
-  <footer class="hud" aria-label="Clock and search">
-    <div class="clock-wrap">
-      <time class="clock" id="clock" role="button" tabindex="0" title="Click to toggle 12h / 24h format">--:--</time>
-      <span class="date" id="date"></span>
-    </div>
-
-    <span class="hud-divider" aria-hidden="true"></span>
-
-    <form class="search-form" id="search-form" role="search" autocomplete="off">
-      <label class="sr-only" for="search-input">Search or enter address</label>
-      <div class="search-box">
-        <input
-          id="search-input"
-          class="search-input"
-          type="text"
-          name="q"
-          placeholder="Search or enter address..."
-          autocomplete="off"
-          spellcheck="false"
-          enterkeyhint="search"
-        >
-        <kbd class="search-key" aria-hidden="true">/</kbd>
-      </div>
+  <div class="dock">
+    <form class="shortcut-popover" id="shortcut-form" autocomplete="off" hidden>
+      <label class="sr-only" for="shortcut-label">Shortcut label</label>
+      <input
+        id="shortcut-label"
+        class="shortcut-input shortcut-input--label"
+        type="text"
+        name="label"
+        maxlength="16"
+        placeholder="label"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <label class="sr-only" for="shortcut-url">Shortcut URL</label>
+      <input
+        id="shortcut-url"
+        class="shortcut-input shortcut-input--url"
+        type="text"
+        name="url"
+        placeholder="url (e.g. docs.rs)"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button type="submit" class="shortcut-submit">add</button>
+      <button type="button" class="shortcut-cancel" id="shortcut-cancel" aria-label="Cancel">&times;</button>
     </form>
-  </footer>
+
+    <nav class="shortcuts" id="shortcuts" aria-label="Shortcuts">
+      <div class="shortcut-list" id="shortcut-list"></div>
+      <button
+        type="button"
+        class="shortcut-add"
+        id="shortcut-add"
+        aria-label="Add shortcut"
+        aria-expanded="false"
+        title="Add shortcut"
+      >+</button>
+    </nav>
+
+    <footer class="hud" aria-label="Clock and search">
+      <div class="clock-wrap">
+        <time class="clock" id="clock" role="button" tabindex="0" title="Click to toggle 12h / 24h format">--:--</time>
+        <span class="date" id="date"></span>
+      </div>
+
+      <span class="hud-divider" aria-hidden="true"></span>
+
+      <form class="search-form" id="search-form" role="search" autocomplete="off">
+        <label class="sr-only" for="search-input">Search or enter address</label>
+        <div class="search-box">
+          <input
+            id="search-input"
+            class="search-input"
+            type="text"
+            name="q"
+            placeholder="Search or enter address..."
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          >
+          <kbd class="search-key" aria-hidden="true">/</kbd>
+        </div>
+      </form>
+    </footer>
+  </div>
 </body>
 </html>

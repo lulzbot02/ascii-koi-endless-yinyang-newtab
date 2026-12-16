@@ -53,22 +53,228 @@ body {
   transform: translateY(0);
 }
 
-.hud {
+.dock {
   position: fixed;
   left: 50%;
-  bottom: 1.35rem;
+  bottom: 1.25rem;
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(calc(100% - 2rem), 32rem);
+  pointer-events: none;
+}
+
+.shortcut-popover {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.42rem 0.65rem;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background-color: var(--hud-bg-active);
+  border: 1px solid var(--hud-border-active);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.shortcut-popover[hidden] {
+  display: none;
+}
+
+.shortcut-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hud-border);
+  padding: 0.18rem 0.2rem;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.shortcut-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.shortcut-input:focus {
+  border-bottom-color: var(--hud-border-active);
+}
+
+.shortcut-input--label {
+  width: 6.5rem;
+  flex-shrink: 0;
+}
+
+.shortcut-input--url {
+  flex: 1;
+  min-width: 0;
+}
+
+.shortcut-submit,
+.shortcut-cancel {
+  border: 1px solid var(--hud-border);
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  padding: 0.2rem 0.46rem;
+  border-radius: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.shortcut-submit:hover,
+.shortcut-submit:focus-visible,
+.shortcut-cancel:hover,
+.shortcut-cancel:focus-visible {
+  color: var(--fg);
+  border-color: var(--hud-border-active);
+}
+
+.shortcuts {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.36rem 0.45rem 0.08rem;
+  pointer-events: auto;
+  opacity: 0.36;
+  transition: opacity 220ms ease;
+}
+
+.shortcuts:hover,
+.shortcuts:focus-within,
+.shortcuts.is-open {
+  opacity: 0.94;
+}
+
+.shortcut-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-width: 0;
+  overflow: visible;
+}
+
+.shortcut-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.shortcut-link {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+  text-decoration: none;
+  padding: 0.1rem 0.22rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.shortcut-link:hover,
+.shortcut-link:focus-visible {
+  color: var(--fg);
+}
+
+.shortcut-sep {
+  color: var(--fg-muted);
+  opacity: 0.45;
+  font-size: 0.72rem;
+  user-select: none;
+}
+
+.shortcut-remove {
+  position: absolute;
+  top: -0.44rem;
+  right: -0.32rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--hud-bg-active);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.shortcut-item:hover .shortcut-remove,
+.shortcut-item:focus-within .shortcut-remove {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+.shortcut-remove:hover,
+.shortcut-remove:focus-visible {
+  opacity: 1;
+  color: var(--fg);
+}
+
+.shortcut-add {
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1;
+  padding: 0.1rem 0.3rem;
+  margin-left: 0.12rem;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.shortcut-add:hover,
+.shortcut-add:focus-visible {
+  opacity: 1;
+  color: var(--fg);
+}
+
+.shortcut-add[hidden] {
+  display: none;
+}
+
+.shortcut-link:focus-visible,
+.shortcut-add:focus-visible,
+.shortcut-remove:focus-visible,
+.shortcut-submit:focus-visible,
+.shortcut-cancel:focus-visible {
+  outline: 1px solid var(--hud-border-active);
+  outline-offset: 2px;
+}
+
+.hud {
+  display: flex;
   align-items: center;
   gap: 0.9rem;
-  width: min(calc(100% - 2rem), 32rem);
+  width: 100%;
   padding: 0.5rem 0.85rem;
   box-sizing: border-box;
   border-radius: 10px;
   background-color: var(--hud-bg);
   border: 1px solid var(--hud-border);
   backdrop-filter: blur(6px);
+  pointer-events: auto;
   opacity: 0.36;
   transition: opacity 220ms ease, background-color 220ms ease, border-color 220ms ease;
 }
@@ -178,15 +384,29 @@ body {
     display: none;
   }
 
-  .hud {
+  .dock {
     bottom: 0.9rem;
+  }
+
+  .hud {
     gap: 0.65rem;
     padding: 0.45rem 0.7rem;
+  }
+
+  .shortcut-input--label {
+    width: 5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hud,
+  .shortcuts,
+  .shortcut-link,
+  .shortcut-remove,
+  .shortcut-add,
+  .shortcut-input,
+  .shortcut-submit,
+  .shortcut-cancel,
   .status-pill,
   .search-key {
     transition: none;

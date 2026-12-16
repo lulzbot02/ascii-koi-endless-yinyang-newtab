@@ -3,6 +3,15 @@
 
   const CLOCK_STORAGE_KEY = 'clock_24h';
   const GLOW_STORAGE_KEY = 'koi_glow';
+  const SHORTCUTS_STORAGE_KEY = 'koi_shortcuts';
+  const MAX_SHORTCUTS = 8;
+
+  const DEFAULT_SHORTCUTS = [
+    { label: 'github', url: 'https://github.com' },
+    { label: 'youtube', url: 'https://youtube.com' },
+    { label: 'gmail', url: 'https://mail.google.com' },
+    { label: 'gemini', url: 'https://gemini.google.com' }
+  ];
 
   const GLYPHS = ['\u00b7', '.', ':', '-', '~', '=', '+', '*', '%', '&', '#', '@'];
   const GLYPH_COUNT = GLYPHS.length;
@@ -39,6 +48,13 @@
   const searchForm = document.getElementById('search-form');
   const searchInput = document.getElementById('search-input');
   const statusPill = document.getElementById('status-pill');
+  const shortcutsNav = document.getElementById('shortcuts');
+  const shortcutListEl = document.getElementById('shortcut-list');
+  const shortcutAddBtn = document.getElementById('shortcut-add');
+  const shortcutForm = document.getElementById('shortcut-form');
+  const shortcutLabelInput = document.getElementById('shortcut-label');
+  const shortcutUrlInput = document.getElementById('shortcut-url');
+  const shortcutCancelBtn = document.getElementById('shortcut-cancel');
 
   const GOLD_STOPS = [
     [0.00, 72, 32, 10, 0.45],
@@ -1098,11 +1114,20 @@
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
+    if (event.key === 'Escape' && shortcutForm && !shortcutForm.hidden) {
+      event.preventDefault();
+      closeShortcutForm(true);
+      return;
+    }
     if (isEditableElement(document.activeElement)) {
       return;
     }
 
     if (event.code === 'Space' || event.key === ' ') {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'BUTTON' || activeTag === 'A') {
+        return;
+      }
       event.preventDefault();
       togglePause();
       return;
@@ -1141,7 +1166,15 @@
     if (event.button && event.button !== 0) {
       return;
     }
-    if (event.target && typeof event.target.closest === 'function' && event.target.closest('.hud')) {
+    if (
+      event.target &&
+      typeof event.target.closest === 'function' &&
+      event.target.closest('.hud, .shortcuts, .shortcut-popover')
+    ) {
+      return;
+    }
+    if (shortcutForm && !shortcutForm.hidden) {
+      closeShortcutForm(false);
       return;
     }
 
@@ -1172,6 +1205,227 @@
     state.needsRedraw = true;
   }
 
+  function normalizeShortcutUrl(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed || /\s/.test(trimmed)) {
+      return null;
+    }
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) {
+      return null;
+    }
+
+    let candidate;
+    if (/^https?:\/\//i.test(trimmed)) {
+      candidate = trimmed;
+    } else if (/^localhost(:\d+)?(\/.*)?$/i.test(trimmed)) {
+      candidate = 'http://' + trimmed;
+    } else {
+      candidate = 'https://' + trimmed;
+    }
+
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return null;
+      }
+      if (!parsed.hostname || (parsed.hostname !== 'localhost' && parsed.hostname.indexOf('.') === -1)) {
+        return null;
+      }
+      return parsed.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function deriveShortcutLabel(rawLabel, normalizedUrl) {
+    const clean = String(rawLabel || '').trim().slice(0, 16);
+    if (clean) {
+      return clean;
+    }
+    try {
+      const host = new URL(normalizedUrl).hostname.replace(/^www\./i, '');
+      return host.split('.')[0].slice(0, 16) || host.slice(0, 16);
+    } catch (_) {
+      return 'link';
+    }
+  }
+
+  function readShortcuts() {
+    try {
+      const saved = localStorage.getItem(SHORTCUTS_STORAGE_KEY);
+      if (saved === null) {
+        return DEFAULT_SHORTCUTS.map((item) => ({ label: item.label, url: item.url }));
+      }
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) {
+        return DEFAULT_SHORTCUTS.map((item) => ({ label: item.label, url: item.url }));
+      }
+      const cleaned = [];
+      for (let i = 0; i < parsed.length && cleaned.length < MAX_SHORTCUTS; i++) {
+        const entry = parsed[i];
+        if (!entry || typeof entry !== 'object') {
+          continue;
+        }
+        const url = normalizeShortcutUrl(entry.url);
+        if (!url) {
+          continue;
+        }
+        cleaned.push({
+          label: deriveShortcutLabel(entry.label, url),
+          url
+        });
+      }
+      return cleaned;
+    } catch (_) {
+      return DEFAULT_SHORTCUTS.map((item) => ({ label: item.label, url: item.url }));
+    }
+  }
+
+  function writeShortcuts(list) {
+    try {
+      localStorage.setItem(SHORTCUTS_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {
+      // Ignore storage errors in restricted contexts.
+    }
+  }
+
+  let shortcuts = readShortcuts();
+
+  function renderShortcuts() {
+    if (!shortcutListEl) {
+      return;
+    }
+    shortcutListEl.textContent = '';
+
+    for (let i = 0; i < shortcuts.length; i++) {
+      const item = shortcuts[i];
+      if (i > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'shortcut-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = '\u00b7';
+        shortcutListEl.appendChild(sep);
+      }
+
+      const wrap = document.createElement('span');
+      wrap.className = 'shortcut-item';
+
+      const link = document.createElement('a');
+      link.className = 'shortcut-link';
+      link.href = item.url;
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.label;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'shortcut-remove';
+      removeBtn.textContent = '\u00d7';
+      removeBtn.title = 'Remove ' + item.label;
+      removeBtn.setAttribute('aria-label', 'Remove ' + item.label);
+      removeBtn.dataset.index = String(i);
+
+      wrap.appendChild(link);
+      wrap.appendChild(removeBtn);
+      shortcutListEl.appendChild(wrap);
+    }
+
+    if (shortcutAddBtn) {
+      shortcutAddBtn.hidden = shortcuts.length >= MAX_SHORTCUTS;
+    }
+  }
+
+  function openShortcutForm() {
+    if (!shortcutForm || shortcuts.length >= MAX_SHORTCUTS) {
+      return;
+    }
+    shortcutForm.hidden = false;
+    if (shortcutsNav) {
+      shortcutsNav.classList.add('is-open');
+    }
+    if (shortcutAddBtn) {
+      shortcutAddBtn.setAttribute('aria-expanded', 'true');
+    }
+    if (shortcutLabelInput) {
+      shortcutLabelInput.focus();
+    }
+  }
+
+  function closeShortcutForm(restoreFocus) {
+    if (!shortcutForm) {
+      return;
+    }
+    shortcutForm.hidden = true;
+    if (shortcutLabelInput) {
+      shortcutLabelInput.value = '';
+    }
+    if (shortcutUrlInput) {
+      shortcutUrlInput.value = '';
+    }
+    if (shortcutsNav) {
+      shortcutsNav.classList.remove('is-open');
+    }
+    if (shortcutAddBtn) {
+      shortcutAddBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && !shortcutAddBtn.hidden) {
+        shortcutAddBtn.focus();
+      }
+    }
+  }
+
+  function handleShortcutAddClick() {
+    if (shortcutForm && !shortcutForm.hidden) {
+      closeShortcutForm(true);
+    } else {
+      openShortcutForm();
+    }
+  }
+
+  function handleShortcutListClick(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') {
+      return;
+    }
+    const removeBtn = target.closest('.shortcut-remove');
+    if (!removeBtn) {
+      return;
+    }
+    event.preventDefault();
+    const index = Number(removeBtn.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= shortcuts.length) {
+      return;
+    }
+    shortcuts.splice(index, 1);
+    writeShortcuts(shortcuts);
+    renderShortcuts();
+  }
+
+  function handleShortcutSubmit(event) {
+    event.preventDefault();
+    if (shortcuts.length >= MAX_SHORTCUTS) {
+      closeShortcutForm(false);
+      return;
+    }
+    const url = normalizeShortcutUrl(shortcutUrlInput ? shortcutUrlInput.value : '');
+    if (!url) {
+      if (shortcutUrlInput) {
+        shortcutUrlInput.focus();
+      }
+      return;
+    }
+    const label = deriveShortcutLabel(shortcutLabelInput ? shortcutLabelInput.value : '', url);
+    shortcuts.push({ label, url });
+    writeShortcuts(shortcuts);
+    renderShortcuts();
+    closeShortcutForm(false);
+  }
+
+  function handleShortcutFormKeydown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeShortcutForm(true);
+    }
+  }
+
   function handleResize() {
     window.clearTimeout(state.resizeTimer);
     state.resizeTimer = window.setTimeout(resizeCanvas, 100);
@@ -1191,7 +1445,21 @@
   clockEl.addEventListener('keydown', handleClockKeydown);
   searchForm.addEventListener('submit', handleSearch);
   searchInput.addEventListener('keydown', handleSearchKeydown);
+  if (shortcutAddBtn) {
+    shortcutAddBtn.addEventListener('click', handleShortcutAddClick);
+  }
+  if (shortcutCancelBtn) {
+    shortcutCancelBtn.addEventListener('click', () => closeShortcutForm(true));
+  }
+  if (shortcutListEl) {
+    shortcutListEl.addEventListener('click', handleShortcutListClick);
+  }
+  if (shortcutForm) {
+    shortcutForm.addEventListener('submit', handleShortcutSubmit);
+    shortcutForm.addEventListener('keydown', handleShortcutFormKeydown);
+  }
 
+  renderShortcuts();
   initSparks();
   resizeCanvas();
   updateClock();
