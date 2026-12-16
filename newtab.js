@@ -18,7 +18,7 @@
   const EYE_SILVER_ROW = 65;
   const TOTAL_PALETTE_ROWS = 66;
 
-  const SPARK_COUNT = 64;
+  const SPARK_COUNT = 90;
   const SPINE_NODES = 128;
   const U_MAX = 1.92;
 
@@ -162,16 +162,16 @@
 
     for (let i = 0; i < CAUSTIC_STEPS; i++) {
       const t = i / (CAUSTIC_STEPS - 1);
-      const alpha = (0.065 + 0.165 * t).toFixed(3);
-      const r = Math.round(64 + 26 * t);
-      const g = Math.round(82 + 30 * t);
-      const b = Math.round(108 + 34 * t);
+      const alpha = (0.12 + 0.22 * t).toFixed(3);
+      const r = Math.round(82 + 32 * t);
+      const g = Math.round(102 + 36 * t);
+      const b = Math.round(132 + 40 * t);
       rowColors[CAUSTIC_BASE + i] = 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
     }
 
     for (let i = 0; i < SPARK_STEPS; i++) {
       const t = i / (SPARK_STEPS - 1);
-      const alpha = (0.22 + 0.74 * t).toFixed(3);
+      const alpha = (0.34 + 0.64 * t).toFixed(3);
       const lift = 0.88 + 0.22 * t;
       const r = Math.min(255, Math.round(137 * lift));
       const g = Math.min(255, Math.round(112 * lift));
@@ -281,7 +281,7 @@
   function bodyHalfWidth(u, maxHW) {
     if (u < 0.25) {
       const k = clamp(u * 4.0, 0, 1);
-      return maxHW * (0.22 * Math.sqrt(k) + 0.78 * Math.sin(k * Math.PI * 0.5));
+      return maxHW * (0.58 * Math.pow(k, 0.42) + 0.42 * Math.sin(k * Math.PI * 0.5));
     }
     const k = clamp((u - 0.25) / 0.75, 0, 1);
     const inv = 1 - k;
@@ -737,8 +737,8 @@
         const band1 = sinRowBase * causticCosPhase[c] + cosRowBase * causticSinPhase[c];
         const band = 0.42 * band1 + rowWave1 * causticColB[c] + rowWave2 * causticColC[c];
 
-        if (band > 0.60) {
-          const strength = (band - 0.60) * 2.63;
+        if (band > 0.54) {
+          const strength = (band - 0.54) * 2.27;
           const clampedS = strength > 0.999 ? 0.999 : strength;
           const palRow = CAUSTIC_BASE + ((clampedS * CAUSTIC_STEPS) | 0);
           const glyphIdx = Math.min(4, (clampedS * 4.6) | 0);
@@ -757,7 +757,7 @@
       }
     }
 
-    // Update and render ~60 drifting warm-gold '.' spark particles (rgb(137, 112, 73)).
+    // Update and render drifting warm-gold '.' spark particles (rgb(137, 112, 73)).
     const cxNorm = 0.5;
     const cyNorm = 0.475;
 
