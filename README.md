@@ -1,4 +1,4 @@
-# ASCII Koi Pond New Tab
+# ASCII Koi Endless Yin-Yang New Tab
 
 A zero-dependency Manifest V3 Chrome extension that replaces the New Tab page with a 60 FPS procedural micro-ASCII simulation of two koi swimming in an endless yin-yang orbit across a dark pond.
 
